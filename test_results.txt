@@ -1,0 +1,21 @@
+test_01_addition (__main__.SimulatorTests.test_01_addition) ... ok
+test_02_subtraction (__main__.SimulatorTests.test_02_subtraction) ... ok
+test_03_logic (__main__.SimulatorTests.test_03_logic) ... ok
+test_04_signed_comparison (__main__.SimulatorTests.test_04_signed_comparison) ... ok
+test_05_memory_round_trip (__main__.SimulatorTests.test_05_memory_round_trip) ... ok
+test_06_beq_and_jump (__main__.SimulatorTests.test_06_beq_and_jump) ... ok
+test_07_branch_not_taken (__main__.SimulatorTests.test_07_branch_not_taken) ... ok
+test_08_zero_is_read_only (__main__.SimulatorTests.test_08_zero_is_read_only) ... ok
+test_09_sum_demo (__main__.SimulatorTests.test_09_sum_demo) ... ok
+test_10_positive_count_demo (__main__.SimulatorTests.test_10_positive_count_demo) ... ok
+test_11_reset (__main__.SimulatorTests.test_11_reset) ... ok
+test_12_invalid_programs (__main__.SimulatorTests.test_12_invalid_programs) ... ok
+test_13_invalid_memory (__main__.SimulatorTests.test_13_invalid_memory) ... ok
+test_14_overflow_preserves_state (__main__.SimulatorTests.test_14_overflow_preserves_state) ... ok
+test_15_empty_program (__main__.SimulatorTests.test_15_empty_program) ... ok
+test_16_infinite_loop_limit (__main__.SimulatorTests.test_16_infinite_loop_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.005s
+
+OK
