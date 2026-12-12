@@ -1,428 +1,78 @@
-\# MIPS CPU Visualizer
-
-
+# MIPS CPU Visualizer
 
 CS 240 Final Project — Route 2  
+Charles Nicolai and Younes Hamedi
 
-Contributors: Charles Nicolai and Younes Hamedi
+## Project Overview
 
+Our project is a simplified MIPS CPU visualizer developed in Python with a Tkinter graphical interface. Its purpose is to help users understand how assembly instructions affect the processor state. Instead of showing only a final result, the application allows users to follow execution and observe changes to the program counter, registers, and memory.
 
+We selected Route 2 because our project uses an existing assembly instruction set. The application interprets a limited subset of MIPS assembly rather than introducing a custom language. It is an educational simulator, not a complete replacement for MARS.
 
-\## Project goal
+## Design and Implementation
 
+The project separates the execution engine from the graphical interface. The simulator.py file contains the MIPSCPU class, which manages parsing, labels, registers, memory, and instruction execution. The app.py file provides the editor, execution controls, and visual representation of the CPU state.
 
+When a program is loaded, the parser first identifies labels and assigns instruction addresses. It then checks the instructions and their operands. Execution starts at address 0x00400000. Each instruction occupies one simulated four-byte code location, and delayed branching is disabled.
 
-This project is a simplified MIPS instruction simulator with a
+The supported instructions are add, addi, sub, and, or, slt, lw, sw, beq, bne, and j. The slt instruction was added to the original proposed subset to support signed comparisons in our second demonstration. The parser accepts register names, numeric register identifiers, labels, comments beginning with #, and the .text and .globl declarations.
 
-Python/Tkinter graphical interface. It helps users observe how
+The CPU contains 32 general-purpose registers, and $zero always remains zero. Arithmetic values are represented as signed 32-bit integers. The add, addi, and sub instructions report signed overflow. Immediate values and memory offsets must fit within the signed 16-bit range.
 
-assembly instructions change registers, memory, and program flow.
+Data memory occupies simulated byte addresses 4096 through 8191. Memory operations access aligned four-byte words, so valid word addresses range from 4096 through 8188. Unwritten valid locations return zero. The implementation stores whole words and does not model individual bytes or endianness.
 
+## Running the Application
 
+The application requires Python 3 with Tkinter. It uses only Python standard-library modules, so no third-party packages need to be installed. We ran the project on Windows using Python 3.14.11.
 
-The interface displays the program counter, all 32 general-purpose
+Download and extract the repository, then open a terminal inside the project directory. Keep app.py and simulator.py in the same folder. Start the graphical application with the command `py app.py`. If your system uses the python command instead, run `python app.py`.
 
-registers, and memory words that have been written. Values are shown
+The application initially displays the sum demonstration. Users can enter assembly directly in the editor or select an assembly file with Open file. After changing the editor contents, they must click Load code before executing the modified program. Changes made in the editor are not automatically saved to a file.
 
-in decimal and hexadecimal.
+Step executes one instruction, while Run executes instructions continuously with a short delay between them. Pause stops continuous execution without clearing the CPU state. Reset clears the registers, memory, and instruction counter while preserving the loaded program. Blue highlights the next instruction, and yellow highlights values changed by the most recent instruction.
 
+## First Demonstration: Sum from 1 through 10
 
+The first demonstration is stored in sum_1_to_10.asm. It calculates the sum of the integers from 1 through 10 using an accumulator, a counter, and a conditional branch. After completing the loop, it writes the result to memory address 4096.
 
-\## Requirements
+The expected result is 55 in register $t2 and at memory address 4096. We also expect 35 executed instructions and a final program counter of 0x00400020. Our execution produced these results: $t2 contained 55, memory address 4096 contained 55, the instruction counter reached 35, and the final PC was 0x00400020.
 
+To reproduce the demonstration, open sum_1_to_10.asm using Open file and click Run. Reset and Step can be used to inspect the loop one instruction at a time.
 
+## Second Demonstration: Counting Positive Numbers
 
-\- Python 3 with Tkinter.
+The second demonstration is stored in count_positive.asm. It first writes the array [-3, 0, 7, 2, -1] into simulated memory. It then traverses the array with lw, uses slt to check whether each value is strictly greater than zero, and updates a counter when the condition is satisfied.
 
-\- No third-party Python packages are required.
+The expected count is 2 because only 7 and 2 are positive. Zero is not counted. The result should appear in register $t2 and at memory address 4116. The expected instruction count is 47, and the expected final PC is 0x00400058.
 
-\- Tested on Windows with Python 3.14.11.
+Our execution matched these expectations. Register $t2 and memory address 4116 both contained 2. The program executed 47 instructions and finished at PC 0x00400058. This demonstration can be reproduced by opening count_positive.asm and clicking Run.
 
+## Testing and Results
 
+The test_simulator.py file contains automated tests for the execution engine. Run them from the project directory with `py test_simulator.py`. On systems using the python command, run `python test_simulator.py`.
 
-Keep the project files together in the same directory.
+We executed 16 test methods, and all passed. The recorded output is included in test_results.txt. Some methods contain several subcases, including different invalid programs and invalid memory addresses.
 
+The normal tests cover addition, subtraction, logical operations, signed comparison, memory transfers, branches, jumps, and both demonstration programs. The edge-case tests check the read-only zero register, reset behavior, invalid instructions and operands, unknown or duplicate labels, invalid memory addresses, signed overflow, and empty programs.
 
+A separate test checks that the test runner stops an infinite loop after a specified execution limit. This protection belongs to the test runner; it is not an automatic limit in the graphical application.
 
-\## Run the application
+The automated tests do not control the Tkinter interface. We checked the graphical controls separately by executing programs, resetting the state, pausing execution, and advancing with Step. Screenshots document the demonstration results and the automated test output.
 
+## Limitations and Future Improvements
 
+The application interprets assembly source directly. It does not generate or decode binary machine instructions, and it does not implement the complete MIPS instruction set. General pseudoinstructions, syscalls, and .data declarations are not supported.
 
-Open a terminal in the project directory and run:
+The simulator does not model pipelining, caches, interrupts, floating-point instructions, or byte-level memory. The .globl declaration is accepted, but it does not select a different entry point: execution always begins at the first loaded instruction.
 
+The graphical interface has no automatic instruction-count limit. A program containing an infinite loop continues running until the user clicks Pause. Future improvements could include an execution limit, additional instructions, breakpoints, saving code from the editor, and support for initialized data.
 
+## Repository Contents
 
-```text
+The main application consists of app.py and simulator.py. The two assembly files, sum_1_to_10.asm and count_positive.asm, provide reproducible demonstrations. The test_simulator.py file contains the automated tests, and test_results.txt records the results of our test run. This README explains how to run the application and describes its behavior and limitations.
 
-py app.py
+## Sources and Assistance
 
-```
+This project follows the CS 240 assignment and the MIPS concepts introduced in class. Python standard-library modules used in the project include tkinter, re, unittest, and pathlib.
 
-
-
-On systems where the Python command is `python`, use:
-
-
-
-```text
-
-python app.py
-
-```
-
-
-
-\## Interface controls
-
-
-
-\- Open file: open a UTF-8 assembly source file and load it.
-
-\- Load code: parse the editor contents and reset the CPU.
-
-\- Step: execute one instruction.
-
-\- Run: execute continuously, with a short delay between instructions.
-
-\- Pause: stop continuous execution without clearing the CPU state.
-
-\- Reset: clear registers and memory and restart the loaded program.
-
-
-
-After editing the source, click Load code before executing it.
-
-Editor changes are not automatically saved to disk.
-
-
-
-Blue highlights the next instruction.
-
-Yellow highlights values changed by the most recent instruction.
-
-
-
-\## Supported assembly
-
-
-
-| Instruction | Behavior |
-
-|-------------|----------|
-
-| add rd, rs, rt | Signed addition |
-
-| addi rt, rs, imm | Signed addition with a 16-bit immediate |
-
-| sub rd, rs, rt | Signed subtraction |
-
-| and rd, rs, rt | Bitwise AND |
-
-| or rd, rs, rt | Bitwise OR |
-
-| slt rd, rs, rt | Signed comparison: 1 if rs < rt, otherwise 0 |
-
-| lw rt, offset(rs) | Load a 32-bit word |
-
-| sw rt, offset(rs) | Store a 32-bit word |
-
-| beq rs, rt, label | Branch when equal |
-
-| bne rs, rt, label | Branch when different |
-
-| j label | Jump to a label |
-
-
-
-The implementation supports register names such as `$t0`,
-
-numeric register names such as `$8`, and `$s8` as an alias for `$fp`.
-
-
-
-Labels, blank lines, and comments beginning with `#` are supported.
-
-The `.text` and `.globl` declarations are accepted.
-
-
-
-`slt` was added to the original proposed instruction subset to support
-
-signed comparisons in the second demonstration.
-
-
-
-\## Execution model
-
-
-
-\- Execution begins at the first instruction at address 0x00400000.
-
-\- Each instruction occupies one simulated 4-byte code location.
-
-\- Delayed branching is disabled.
-
-\- Registers hold signed 32-bit values.
-
-\- Register $zero always remains zero.
-
-\- add, addi, and sub report signed overflow.
-
-\- Immediate values and memory offsets must fit signed 16-bit integers.
-
-\- The data-memory region is byte addresses 4096 through 8191.
-
-\- lw and sw require word-aligned addresses, from 4096 through 8188.
-
-\- Unwritten valid memory locations read as zero.
-
-\- Memory is represented as whole words, not individual bytes.
-
-\- Execution finishes when the PC reaches the address immediately
-
-&#x20; after the final instruction.
-
-
-
-Reset clears registers, memory, and the executed-instruction counter,
-
-but preserves the loaded program.
-
-
-
-\## Demonstration 1: Sum from 1 through 10
-
-
-
-Input file: `sum\_1\_to\_10.asm`
-
-
-
-The program uses a loop and a conditional branch to add the integers
-
-from 1 through 10, then stores the sum in memory.
-
-
-
-Expected results:
-
-\- $t2 = 55
-
-\- Memory\[4096] = 55
-
-\- Executed instructions = 35
-
-\- Final PC = 0x00400020
-
-
-
-Observed results:
-
-\- $t2 = 55
-
-\- Memory\[4096] = 55
-
-\- Executed instructions = 35
-
-\- Final PC = 0x00400020
-
-
-
-To reproduce: Open file, select sum\_1\_to\_10.asm, and click Run.
-
-Use Reset and Step to inspect individual instructions.
-
-
-
-\## Demonstration 2: Count positive array elements
-
-
-
-Input file: `count\_positive.asm`
-
-
-
-The program writes \[-3, 0, 7, 2, -1] into memory, reads the elements
-
-in a loop, and counts the values strictly greater than zero.
-
-
-
-Expected results:
-
-\- $t2 = 2
-
-\- Memory\[4116] = 2
-
-\- Executed instructions = 47
-
-\- Final PC = 0x00400058
-
-
-
-Observed results:
-
-\- $t2 = 2
-
-\- Memory\[4116] = 2
-
-\- Executed instructions = 47
-
-\- Final PC = 0x00400058
-
-
-
-To reproduce: Open file, select count\_positive.asm, and click Run.
-
-
-
-\## Automated tests
-
-
-
-Run:
-
-
-
-```text
-
-py test\_simulator.py
-
-```
-
-
-
-To save the output in the Windows Command Prompt:
-
-
-
-```text
-
-py test\_simulator.py > test\_results.txt 2>\&1
-
-```
-
-
-
-The recorded run completed 16 test methods successfully.
-
-
-
-The suite covers:
-
-1\. Addition and sequential PC updates.
-
-2\. Subtraction with a negative result.
-
-3\. Bitwise AND and OR.
-
-4\. Signed comparison.
-
-5\. Memory store/load round trip.
-
-6\. Taken branch and jump.
-
-7\. Branches not taken.
-
-8\. Read-only zero register.
-
-9\. Sum demonstration.
-
-10\. Positive-count demonstration.
-
-11\. Reset behavior.
-
-12\. Invalid programs and operands.
-
-13\. Unaligned and out-of-range memory.
-
-14\. Signed overflow preserving the current instruction state.
-
-15\. Empty programs.
-
-16\. Test-runner execution limit for an infinite loop.
-
-
-
-Some test methods contain multiple subcases.
-
-See test\_results.txt for the recorded results.
-
-
-
-The automated tests exercise the simulator engine. They do not
-
-automatically test the Tkinter interface.
-
-
-
-\## Limitations
-
-
-
-\- This is an assembly interpreter, not a complete MIPS emulator.
-
-\- It does not assemble or decode binary machine instructions.
-
-\- It does not implement syscalls, general pseudoinstructions,
-
-&#x20; .data declarations, or a complete assembler grammar.
-
-\- It does not model a pipeline, cache, interrupts, or floating point.
-
-\- It does not model byte-level memory or endianness.
-
-\- .globl does not change the execution entry point.
-
-\- The GUI has no automatic instruction-count limit. Use Pause to
-
-&#x20; stop an infinite loop.
-
-\- The execution limit in the automated tests belongs to the test
-
-&#x20; runner, not to the CPU engine or GUI.
-
-
-
-\## Project files
-
-
-
-\- app.py: graphical interface and execution controls.
-
-\- simulator.py: parser, CPU state, instruction execution, console demo.
-
-\- sum\_1\_to\_10.asm: first demonstration.
-
-\- count\_positive.asm: second demonstration.
-
-\- test\_simulator.py: automated test suite.
-
-\- test\_results.txt: recorded test output.
-
-
-
-\## Sources and assistance
-
-
-
-The project follows the CS 240 assignment and MIPS concepts studied
-
-in class. ChatGPT assisted with code development, test design,
-
-documentation, and troubleshooting.
-
-
-
-The contributors ran the application and tests locally and captured
-
-the observed results.
-
-
-
-Python standard-library modules used include tkinter, re, unittest,
-
-and pathlib. MARS was identified as a possible reference tool;
-
-the recorded tests do not constitute a MARS comparison.
-
+ChatGPT assisted with code development, test design, documentation, and troubleshooting. The application and tests were run locally, and the observed results were captured in screenshots. MARS was considered as a reference tool, but the results reported here do not include a comparison performed in MARS.
