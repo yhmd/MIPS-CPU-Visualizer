@@ -71,6 +71,8 @@ The graphical interface has no automatic instruction-count limit. A program cont
 
 The main application consists of app.py and simulator.py. The two assembly files, sum_1_to_10.asm and count_positive.asm, provide reproducible demonstrations. The test_simulator.py file contains the automated tests, and test_results.txt records the results of our test run. This README explains how to run the application and describes its behavior and limitations.
 
+Link to the youtube video is : https://youtu.be/kfaDHWQUVvA  
+
 ## Sources and Assistance
 
 This project follows the CS 240 assignment and the MIPS concepts introduced in class. Python standard-library modules used in the project include tkinter, re, unittest, and pathlib.
